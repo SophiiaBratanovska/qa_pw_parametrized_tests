@@ -4,45 +4,6 @@ export class CartPage {
   constructor(page) {
     this.page = page;
     this.cartListLocator = page.getByRole('list').nth(1);
-
-    this.espressoItem = this.cartListLocator
-      .getByRole('listitem')
-      .filter({ hasText: 'Espresso' });
-    this.espressoTotalCost = this.espressoItem.locator('div').nth(3);
-
-    this.cappuccinoItem = this.cartListLocator
-      .getByRole('listitem')
-      .filter({ hasText: 'Cappuccino' });
-    this.cappuccinoTotalCost = this.cappuccinoItem.locator('div').nth(3);
-
-    this.discountedMochaItem = this.cartListLocator
-      .getByRole('listitem')
-      .filter({ hasText: '(Discounted) Mocha' });
-    this.discountedMochaName = this.discountedMochaItem.locator('div').nth(0);
-    this.discountedMochaUnit = this.discountedMochaItem.locator('div').nth(1);
-    this.discountedMochaTotalCost = this.discountedMochaItem
-      .locator('div')
-      .nth(3);
-
-    this.americanoItem = this.cartListLocator
-      .getByRole('listitem')
-      .filter({ hasText: 'Americano' });
-    this.americanoTotalCost = this.americanoItem.locator('div').nth(3);
-
-    this.removeOneEspressoButton = page.getByRole('button', {
-      name: 'Remove one Espresso',
-    });
-    this.removeOneCappuccinoButton = page.getByRole('button', {
-      name: 'Remove one Cappuccino',
-    });
-
-    this.addOneEspressoButton = page.getByRole('button', {
-      name: 'Add one Espresso',
-    });
-    this.addOneCappuccinoButton = page.getByRole('button', {
-      name: 'Add one Cappuccino',
-    });
-
     this.notCoffeeMessage = page.getByText('No coffee, go add some.');
     this.totalCheckout = page.getByTestId('checkout');
   }
@@ -75,12 +36,16 @@ export class CartPage {
     await this.page.reload();
   }
 
-  async clickRemoveOneEspressoButton() {
-    await this.removeOneEspressoButton.click();
+  async clickAddOneCoffeeButton(coffeeName) {
+    await this.page
+      .getByRole('button', { name: `Add one ${coffeeName}`, exact: true })
+      .click();
   }
 
-  async clickRemoveOneCappuccinoButton() {
-    await this.removeOneCappuccinoButton.click();
+  async clickRemoveOneCoffeeButton(coffeeName) {
+    await this.page
+      .getByRole('button', { name: `Remove one ${coffeeName}`, exact: true })
+      .click();
   }
 
   async clickRemoveAllCoffeeButton(coffeeName) {
@@ -89,20 +54,12 @@ export class CartPage {
       .click();
   }
 
-  async clickAddOneEspressoButton() {
-    await this.addOneEspressoButton.click();
+  async assertCoffeeItemIsVisible(name) {
+    await expect(this.coffeeListItemLocator(name)).toBeVisible();
   }
 
-  async clickAddOneCappuccinoButton() {
-    await this.addOneCappuccinoButton.click();
-  }
-
-  async assertEspressoItemIsVisible() {
-    await expect(this.espressoItem).toBeVisible();
-  }
-
-  async assertEspressoItemIsHidden() {
-    await expect(this.espressoItem).toBeHidden();
+  async assertCoffeeItemIsHidden(name) {
+    await expect(this.coffeeListItemLocator(name)).toBeHidden();
   }
 
   async assertCoffeeNameContainsCorrectText(name) {
@@ -115,38 +72,6 @@ export class CartPage {
 
   async assertCoffeeTotalCostContainsCorrectText(name, text) {
     await expect(this.coffeeListItemTotalCostCell(name)).toContainText(text);
-  }
-
-  async assertEspressoTotalCostContainsCorrectText(text) {
-    await expect(this.espressoTotalCost).toContainText(text);
-  }
-
-  async assertCappuccinoItemIsVisible() {
-    await expect(this.cappuccinoItem).toBeVisible();
-  }
-
-  async assertCappuccinoItemIsHidden() {
-    await expect(this.cappuccinoItem).toBeHidden();
-  }
-
-  async assertCappuccinoTotalCostContainsCorrectText(text) {
-    await expect(this.cappuccinoTotalCost).toContainText(text);
-  }
-
-  async assertDiscountedMochaItemIsHidden() {
-    await expect(this.discountedMochaItem).toBeHidden();
-  }
-
-  async assertDiscountedMochaTotalCostContainsCorrectText(text) {
-    await expect(this.discountedMochaTotalCost).toContainText(text);
-  }
-
-  async assertAmericanoItemIsVisible() {
-    await expect(this.americanoItem).toBeVisible();
-  }
-
-  async assertAmericanoTotalCostContainsCorrectText(text) {
-    await expect(this.americanoTotalCost).toContainText(text);
   }
 
   async assertNoCoffeeMessageIsVisible() {
